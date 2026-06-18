@@ -1,0 +1,18 @@
+# ── 凭证 ──
+.env
+
+# ── 运行输出 ──
+output/
+logs/
+
+# ── Python ──
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# ── 系统 ──
+.DS_Store
+Thumbs.db

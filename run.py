@@ -43,6 +43,7 @@ def load_config() -> dict:
 
     app_id = os.getenv("FEISHU_APP_ID", "")
     app_secret = os.getenv("FEISHU_APP_SECRET", "")
+    base_url = os.getenv("FEISHU_BASE_URL", "")
     chat_ids_raw = os.getenv("CHAT_IDS", "")
     interval_str = os.getenv("POLL_INTERVAL", str(DEFAULT_INTERVAL))
     output_dir = os.getenv("OUTPUT_DIR", DEFAULT_OUTPUT)
@@ -75,6 +76,7 @@ def load_config() -> dict:
     return {
         "app_id": app_id,
         "app_secret": app_secret,
+        "base_url": base_url,
         "chat_ids": chat_ids,
         "interval": interval,
         "output_dir": output_dir,
@@ -96,7 +98,7 @@ def main():
     store.cleanup_temp()
     store.export_csv()  # 启动时生成 CSV 索引
 
-    client = FeishuClient(config["app_id"], config["app_secret"])
+    client = FeishuClient(config["app_id"], config["app_secret"], config.get("base_url") or None)
     downloader = MediaDownloader(client, output_dir)
     engine = PollEngine(client, downloader, store)
 

@@ -24,7 +24,10 @@ from logger import get_logger
 
 log = get_logger("feishu_api")
 
-BASE_URL = "https://open.feishu.cn/open-apis"
+# 飞书国内版 / Lark 国际版 API 地址
+#   国内版: https://open.feishu.cn/open-apis
+#   国际版: https://open.larksuite.com/open-apis
+DEFAULT_BASE_URL = "https://open.feishu.cn/open-apis"
 
 # 飞书 API 返回结果体中字段 -> 名称映射
 _API_FIELDS = {
@@ -45,9 +48,10 @@ class FeishuError(Exception):
 
 
 class FeishuClient:
-    def __init__(self, app_id: str, app_secret: str):
+    def __init__(self, app_id: str, app_secret: str, base_url: str | None = None):
         self._app_id = app_id
         self._app_secret = app_secret
+        self._base_url = base_url or DEFAULT_BASE_URL
         self._token: str | None = None
         self._token_expires_at: float = 0
 
@@ -58,7 +62,7 @@ class FeishuClient:
         if self._token and time.time() < self._token_expires_at - 600:
             return self._token
 
-        url = f"{BASE_URL}/auth/v3/tenant_access_token/internal"
+        url = f"{self._base_url}/auth/v3/tenant_access_token/internal"
         body = json.dumps({"app_id": self._app_id, "app_secret": self._app_secret}).encode()
         req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
 
@@ -81,7 +85,7 @@ class FeishuClient:
     def _request(self, method: str, path: str, params: dict | None = None, raw: bool = False) -> Any:
         """发起到飞书 API 的请求，自动重试 3 次（指数退避）"""
         token = self._get_token()
-        url = f"{BASE_URL}{path}"
+        url = f"{self._base_url}{path}"
         if params:
             qs = urllib.parse.urlencode(params, doseq=True)
             url = f"{url}?{qs}"
